@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Simple Booking System built with Next.js (App Router) and Tailwind CSS. Data is stored in local JSON files under `data/`.
 
-## Getting Started
+### Tech
+- Next.js 15 (App Router)
+- Tailwind CSS v4
+- Storage: local JSON files (no external DB)
+- Deployment: Works on any Node host. For persistence with local JSON, use a host with a writable persistent filesystem (e.g., Render Web Service with a Persistent Disk).
 
-First, run the development server:
+### Features
+- Driver Management: add drivers and list all drivers
+- Booking Management: create bookings, list with customer, route, driver
+- Update Booking Status: Pending → Completed
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Structure
+```
+src/app/
+  page.js                 # Home links
+  drivers/page.js         # Driver form + list
+  bookings/page.js        # Booking form + table + status update
+app/api/
+  drivers/route.js        # GET/POST drivers
+  bookings/route.js       # GET/POST/PATCH bookings
+lib/storage.js            # JSON read/write helpers
+data/
+  drivers.json
+  bookings.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Run locally
+1. Install deps
+   npm install
+2. Start dev
+   npm run dev
+3. Open
+   http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+#### Option A: Render (persistent JSON storage)
+Use this if you want the `data/*.json` files to persist across deploys/restarts without adding a database.
 
-## Learn More
+1. Push the project to GitHub.
+2. On Render, create a new Web Service and select your repo.
+3. Environment
+   - Build Command: `npm run build`
+   - Start Command: `npm run start`
+   - Runtime: Node 18+ (default is fine)
+4. Add a Persistent Disk
+   - Size: at least 1 GB (small is fine)
+   - Mount Path: `./data`
+   - This ensures `data/drivers.json` and `data/bookings.json` are writable and persist.
+5. Deploy. Visit the service URL and use `/drivers` and `/bookings`.
 
-To learn more about Next.js, take a look at the following resources:
+#### Option B: Vercel/Netlify (ephemeral JSON, demo only)
+Serverless file systems are read-only or ephemeral. Writes to `data/*.json` will not persist across runs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push to GitHub and import the repo in Vercel/Netlify.
+2. Deploy with defaults.
+3. Note: `data/` writes may be discarded after the function completes or on the next cold start. For durable persistence on these platforms, switch to a database (e.g., MongoDB Atlas, Supabase) instead of local JSON.
